@@ -6,7 +6,7 @@ import { navigateSchema, navigate } from "./tools/navigate.js";
 import { screenshotSchema, screenshot } from "./tools/screenshot.js";
 import { clickSchema, click, typeSchema, type_, fillSchema, fill, scrollSchema, scroll } from "./tools/interact.js";
 import { extractSchema, extract, getLinksSchema, getLinks, evalSchema, evalJs } from "./tools/extract.js";
-import { showSchema, show, closeSchema, close, newTabSchema, openNewTab, statusSchema, status } from "./tools/control.js";
+import { connectSchema, connect, showSchema, show, closeSchema, close, newTabSchema, openNewTab, statusSchema, status } from "./tools/control.js";
 
 const server = new McpServer({
   name: "browse-mcp",
@@ -125,6 +125,16 @@ server.tool(
 );
 
 // ── Control ───────────────────────────────────────────────────────────────────
+
+server.tool(
+  "browser_connect",
+  "Connect to the user's REAL Chrome browser via Chrome DevTools Protocol (CDP). First launch Chrome with --remote-debugging-port=9222. This lets the AI use your existing Chrome session with all your cookies, logins, and extensions.",
+  connectSchema.shape,
+  async (input) => {
+    const result = await connect(input as any);
+    return { content: [{ type: "text", text: result }] };
+  }
+);
 
 server.tool(
   "browser_show",

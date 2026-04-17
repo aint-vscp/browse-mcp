@@ -1,5 +1,21 @@
 import { z } from "zod";
-import { showBrowser, closeBrowser, newTab, getBrowserState } from "../browser.js";
+import { showBrowser, closeBrowser, newTab, getBrowserState, connectRealChrome } from "../browser.js";
+
+// ── browser_connect ───────────────────────────────────────────────────────────
+
+export const connectSchema = z.object({
+  endpoint: z
+    .string()
+    .optional()
+    .default("http://localhost:9222")
+    .describe(
+      "Chrome DevTools Protocol endpoint. Launch Chrome with --remote-debugging-port=9222 first. Defaults to http://localhost:9222"
+    ),
+});
+
+export async function connect(input: z.infer<typeof connectSchema>): Promise<string> {
+  return connectRealChrome(input.endpoint);
+}
 
 // ── browser_show ──────────────────────────────────────────────────────────────
 
