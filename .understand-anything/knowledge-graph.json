@@ -1,0 +1,813 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "browse-mcp",
+    "languages": [
+      "typescript",
+      "markdown",
+      "json"
+    ],
+    "frameworks": [
+      "MCP",
+      "Playwright",
+      "Zod"
+    ],
+    "description": "AI-automatable browser skill via Model Context Protocol — exposes a Playwright (Chromium) browser as 14 MCP tools (navigate, screenshot, click, type, fill, scroll, extract, get_links, eval, connect, show, close, new_tab, status) over stdio.",
+    "analyzedAt": "2026-05-09T16:15:44Z",
+    "gitCommitHash": "ccc9a6704215ee19abe13a03e35fb8e4703c913d"
+  },
+  "nodes": [
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Project overview: browse-mcp exposes Playwright browser automation as 13 MCP tools. Documents quick start, Claude Desktop / VS Code MCP integration, Nexus worker integration, and the high-level architecture (src/index.ts → src/browser.ts → src/tools/*).",
+      "tags": [
+        "docs",
+        "overview",
+        "integration-guide"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:apply-mcp.md",
+      "type": "document",
+      "name": "apply-mcp.md",
+      "filePath": "apply-mcp.md",
+      "summary": "Workflow doc describing how to use Playwright MCP (Copilot-driven) to apply to internship listings. Provides applicant profile data, common form Q&A, and a cover letter template used as input by auto-apply.ts.",
+      "tags": [
+        "docs",
+        "workflow",
+        "internship"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "package.json",
+      "summary": "NPM manifest. Declares the MCP server binary `browse-mcp` (dist/index.js), build/dev/start/inspect scripts, and dependencies on @modelcontextprotocol/sdk, playwright, playwright-extra, puppeteer-extra-plugin-stealth, and zod.",
+      "tags": [
+        "config",
+        "npm",
+        "dependencies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "tsconfig.json",
+      "summary": "TypeScript config: ES2022 target, Node16 module/resolution, strict mode, declarations on, compiles src/ to dist/.",
+      "tags": [
+        "config",
+        "typescript",
+        "build"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "src/index.ts",
+      "summary": "MCP server entry point. Constructs an McpServer named `browse-mcp`, registers 14 tools (navigate, screenshot, click, type, fill, scroll, extract, get_links, eval, connect, show, close, new_tab, status) from src/tools/*, and connects over StdioServerTransport.",
+      "tags": [
+        "entrypoint",
+        "mcp-server",
+        "stdio"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/browser.ts",
+      "type": "file",
+      "name": "browser.ts",
+      "filePath": "src/browser.ts",
+      "summary": "Playwright browser singleton. Holds module-level state (browser/context/page, headless flag, CDP mode/endpoint). Exports getPage, newTab, connectRealChrome (CDP attach to user's Chrome on :9222), showBrowser (relaunch headed), closeBrowser, getBrowserState. All tools resolve their page through getPage().",
+      "tags": [
+        "singleton",
+        "playwright",
+        "browser-state",
+        "cdp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/tools/navigate.ts",
+      "type": "file",
+      "name": "navigate.ts",
+      "filePath": "src/tools/navigate.ts",
+      "summary": "Defines navigateSchema (zod: url + wait_until enum) and navigate() which calls page.goto with a 30s timeout and returns JSON {title, url, status}.",
+      "tags": [
+        "tool",
+        "navigation",
+        "zod-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/tools/screenshot.ts",
+      "type": "file",
+      "name": "screenshot.ts",
+      "filePath": "src/tools/screenshot.ts",
+      "summary": "Defines screenshotSchema (selector?, full_page?) and screenshot() which captures a viewport, full-page, or element screenshot via Playwright and returns a JSON envelope with base64 PNG data and the page URL.",
+      "tags": [
+        "tool",
+        "screenshot",
+        "zod-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/tools/interact.ts",
+      "type": "file",
+      "name": "interact.ts",
+      "filePath": "src/tools/interact.ts",
+      "summary": "Bundle of four interaction tools: click (by selector or visible text with visibility wait), type_ (clear + type with 30ms keystroke delay, optional Enter), fill (instant value set), and scroll (mouse wheel delta or scrollIntoViewIfNeeded). Each exports its own zod schema.",
+      "tags": [
+        "tool",
+        "interaction",
+        "zod-schema"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/tools/extract.ts",
+      "type": "file",
+      "name": "extract.ts",
+      "filePath": "src/tools/extract.ts",
+      "summary": "Three extraction tools: extract (text/html/markdown — markdown is a regex-based HTML→MD simplifier), getLinks (queries <a> via page.evaluate, filters javascript: links), and evalJs (executes arbitrary JS via page.evaluate).",
+      "tags": [
+        "tool",
+        "extraction",
+        "page-evaluate"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/tools/control.ts",
+      "type": "file",
+      "name": "control.ts",
+      "filePath": "src/tools/control.ts",
+      "summary": "Session-control tools: connect (CDP attach via connectRealChrome), show (showBrowser → headed mode), close (closeBrowser + reset), openNewTab (newTab + optional navigate), and status (getBrowserState as JSON). Pure thin wrappers over src/browser.ts.",
+      "tags": [
+        "tool",
+        "control",
+        "session"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:auto-apply.ts",
+      "type": "file",
+      "name": "auto-apply.ts",
+      "filePath": "auto-apply.ts",
+      "summary": "Standalone Playwright automation script. Reads internship listings from career-ops/internship-results-v2.md, opens each LinkedIn job, clicks Easy Apply, fills the form using a hard-coded PROFILE, submits, and logs results to applications-log.json. Includes stealth init script, browser picker (Edge/Chrome with persistent profile), and a credentials loader. Independent of the MCP server.",
+      "tags": [
+        "script",
+        "automation",
+        "linkedin",
+        "stealth"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:human-browse.ts",
+      "type": "file",
+      "name": "human-browse.ts",
+      "filePath": "human-browse.ts",
+      "summary": "Standalone Playwright script that performs human-like browsing (mouse jitter, randomized typing, scroll behavior). Independent of the MCP server.",
+      "tags": [
+        "script",
+        "automation",
+        "human-emulation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:internship-hunt.ts",
+      "type": "file",
+      "name": "internship-hunt.ts",
+      "filePath": "internship-hunt.ts",
+      "summary": "Standalone Playwright scraper. Connects to real Chrome via CDP (or launches headed) and scrapes LinkedIn, Indeed, JobStreet, WeWorkRemotely, Remote.co for internships matching a hard-coded PROFILE; deduplicates by link and writes a markdown report to career-ops/internship-results.md.",
+      "tags": [
+        "script",
+        "scraper",
+        "internship"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:watch-youtube.ts",
+      "type": "file",
+      "name": "watch-youtube.ts",
+      "filePath": "watch-youtube.ts",
+      "summary": "Standalone demo: launches headed Chromium, navigates YouTube, dismisses cookie consent, searches `artificial intelligence 2025`, plays the first result, and waits 5 minutes. Independent of the MCP server.",
+      "tags": [
+        "script",
+        "demo",
+        "youtube"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_navigate",
+      "type": "endpoint",
+      "name": "browser_navigate",
+      "filePath": "src/index.ts",
+      "summary": "Navigate to a URL; returns title, final URL, HTTP status.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_screenshot",
+      "type": "endpoint",
+      "name": "browser_screenshot",
+      "filePath": "src/index.ts",
+      "summary": "Capture viewport, full page, or element as base64 PNG.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_click",
+      "type": "endpoint",
+      "name": "browser_click",
+      "filePath": "src/index.ts",
+      "summary": "Click element by CSS selector or visible text.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_type",
+      "type": "endpoint",
+      "name": "browser_type",
+      "filePath": "src/index.ts",
+      "summary": "Clear field and type text (with optional Enter).",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_fill",
+      "type": "endpoint",
+      "name": "browser_fill",
+      "filePath": "src/index.ts",
+      "summary": "Set input/textarea/select value instantly.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_scroll",
+      "type": "endpoint",
+      "name": "browser_scroll",
+      "filePath": "src/index.ts",
+      "summary": "Scroll by pixel delta or scroll an element into view.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_extract",
+      "type": "endpoint",
+      "name": "browser_extract",
+      "filePath": "src/index.ts",
+      "summary": "Extract text/html/markdown from page or element.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_get_links",
+      "type": "endpoint",
+      "name": "browser_get_links",
+      "filePath": "src/index.ts",
+      "summary": "List all <a href> links on the current page.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_eval",
+      "type": "endpoint",
+      "name": "browser_eval",
+      "filePath": "src/index.ts",
+      "summary": "Execute arbitrary JavaScript in the page context.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_connect",
+      "type": "endpoint",
+      "name": "browser_connect",
+      "filePath": "src/index.ts",
+      "summary": "Attach to user's real Chrome via CDP (--remote-debugging-port=9222).",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_show",
+      "type": "endpoint",
+      "name": "browser_show",
+      "filePath": "src/index.ts",
+      "summary": "Switch the browser to visible (headed) mode.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_close",
+      "type": "endpoint",
+      "name": "browser_close",
+      "filePath": "src/index.ts",
+      "summary": "Close the browser and reset session state.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_new_tab",
+      "type": "endpoint",
+      "name": "browser_new_tab",
+      "filePath": "src/index.ts",
+      "summary": "Open a new tab, optionally navigating to a URL.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "endpoint:src/index.ts:browser_status",
+      "type": "endpoint",
+      "name": "browser_status",
+      "filePath": "src/index.ts",
+      "summary": "Report session status: active, headless, cdpMode, current URL.",
+      "tags": [
+        "mcp-tool",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/index.ts",
+      "target": "file:src/tools/navigate.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "file:src/tools/screenshot.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "file:src/tools/interact.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "file:src/tools/extract.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "file:src/tools/control.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/tools/navigate.ts",
+      "target": "file:src/browser.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/tools/screenshot.ts",
+      "target": "file:src/browser.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/tools/interact.ts",
+      "target": "file:src/browser.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/tools/extract.ts",
+      "target": "file:src/browser.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/tools/control.ts",
+      "target": "file:src/browser.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_navigate",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_screenshot",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_click",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_type",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_fill",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_scroll",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_extract",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_get_links",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_eval",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_connect",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_show",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_close",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_new_tab",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/index.ts",
+      "target": "endpoint:src/index.ts:browser_status",
+      "type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_navigate",
+      "target": "file:src/tools/navigate.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_screenshot",
+      "target": "file:src/tools/screenshot.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_click",
+      "target": "file:src/tools/interact.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_type",
+      "target": "file:src/tools/interact.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_fill",
+      "target": "file:src/tools/interact.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_scroll",
+      "target": "file:src/tools/interact.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_extract",
+      "target": "file:src/tools/extract.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_get_links",
+      "target": "file:src/tools/extract.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_eval",
+      "target": "file:src/tools/extract.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_connect",
+      "target": "file:src/tools/control.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_show",
+      "target": "file:src/tools/control.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_close",
+      "target": "file:src/tools/control.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_new_tab",
+      "target": "file:src/tools/control.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "endpoint:src/index.ts:browser_status",
+      "target": "file:src/tools/control.ts",
+      "type": "routes",
+      "weight": 0.5
+    },
+    {
+      "source": "config:package.json",
+      "target": "file:src/index.ts",
+      "type": "configures",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tsconfig.json",
+      "target": "file:src/index.ts",
+      "type": "configures",
+      "weight": 0.6
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/index.ts",
+      "type": "documents",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/browser.ts",
+      "type": "documents",
+      "weight": 0.5
+    },
+    {
+      "source": "document:apply-mcp.md",
+      "target": "file:auto-apply.ts",
+      "type": "documents",
+      "weight": 0.5
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:mcp-server",
+      "name": "MCP Server",
+      "description": "Stdio MCP server entry point that registers and dispatches all browser tools.",
+      "nodeIds": [
+        "file:src/index.ts"
+      ]
+    },
+    {
+      "id": "layer:browser-runtime",
+      "name": "Browser Runtime",
+      "description": "Playwright browser singleton — owns headed/headless state and CDP connection to the user's real Chrome.",
+      "nodeIds": [
+        "file:src/browser.ts"
+      ]
+    },
+    {
+      "id": "layer:tools",
+      "name": "Tool Handlers",
+      "description": "Per-capability tool modules that define zod input schemas and execute Playwright actions.",
+      "nodeIds": [
+        "file:src/tools/navigate.ts",
+        "file:src/tools/screenshot.ts",
+        "file:src/tools/interact.ts",
+        "file:src/tools/extract.ts",
+        "file:src/tools/control.ts"
+      ]
+    },
+    {
+      "id": "layer:mcp-endpoints",
+      "name": "MCP Endpoints",
+      "description": "The 14 tools exposed by the MCP server to agents.",
+      "nodeIds": [
+        "endpoint:src/index.ts:browser_navigate",
+        "endpoint:src/index.ts:browser_screenshot",
+        "endpoint:src/index.ts:browser_click",
+        "endpoint:src/index.ts:browser_type",
+        "endpoint:src/index.ts:browser_fill",
+        "endpoint:src/index.ts:browser_scroll",
+        "endpoint:src/index.ts:browser_extract",
+        "endpoint:src/index.ts:browser_get_links",
+        "endpoint:src/index.ts:browser_eval",
+        "endpoint:src/index.ts:browser_connect",
+        "endpoint:src/index.ts:browser_show",
+        "endpoint:src/index.ts:browser_close",
+        "endpoint:src/index.ts:browser_new_tab",
+        "endpoint:src/index.ts:browser_status"
+      ]
+    },
+    {
+      "id": "layer:scripts",
+      "name": "Standalone Scripts",
+      "description": "Top-level Playwright scripts that run independently of the MCP server (demos, scrapers, automation).",
+      "nodeIds": [
+        "file:auto-apply.ts",
+        "file:human-browse.ts",
+        "file:internship-hunt.ts",
+        "file:watch-youtube.ts"
+      ]
+    },
+    {
+      "id": "layer:config",
+      "name": "Configuration",
+      "description": "Build and dependency configuration.",
+      "nodeIds": [
+        "config:package.json",
+        "config:tsconfig.json"
+      ]
+    },
+    {
+      "id": "layer:docs",
+      "name": "Documentation",
+      "description": "Project documentation and workflow guides.",
+      "nodeIds": [
+        "document:README.md",
+        "document:apply-mcp.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with the README to learn what browse-mcp is: a Playwright-powered MCP server that exposes 13–14 browser tools to any AI agent.",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Build & Dependencies",
+      "description": "Inspect package.json to see the MCP SDK, Playwright, and zod dependencies, and the npm scripts (build/dev/inspect). tsconfig.json shows the strict ES2022/Node16 setup.",
+      "nodeIds": [
+        "config:package.json",
+        "config:tsconfig.json"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "MCP Server Entry Point",
+      "description": "src/index.ts is where the McpServer is constructed and every tool is registered against StdioServerTransport. Read this file top-to-bottom to map each MCP tool to its handler module.",
+      "nodeIds": [
+        "file:src/index.ts"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Browser Singleton",
+      "description": "src/browser.ts holds the only Playwright Browser/Context/Page in the process. It also handles the headed/headless toggle and CDP attach to the user's real Chrome on :9222 — the trickiest piece of state in the codebase.",
+      "nodeIds": [
+        "file:src/browser.ts"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Navigation & Screenshot Tools",
+      "description": "The simplest handlers. Each defines a zod input schema and a thin async function that resolves a Page from getPage() and calls the matching Playwright API.",
+      "nodeIds": [
+        "file:src/tools/navigate.ts",
+        "file:src/tools/screenshot.ts"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Interaction Tools",
+      "description": "src/tools/interact.ts bundles click/type/fill/scroll. Note the dual-mode click (selector or visible text) and the explicit waitFor before every action.",
+      "nodeIds": [
+        "file:src/tools/interact.ts"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Extraction Tools",
+      "description": "src/tools/extract.ts implements text/html/markdown extraction (with a tiny regex-based markdown converter), link harvesting, and arbitrary JS evaluation via page.evaluate.",
+      "nodeIds": [
+        "file:src/tools/extract.ts"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Session Control",
+      "description": "src/tools/control.ts is a thin layer over browser.ts: connect (CDP), show (relaunch headed), close (full reset), new_tab, status. This is how an agent can flip between invisible automation and watching it work.",
+      "nodeIds": [
+        "file:src/tools/control.ts"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Standalone Automation Scripts",
+      "description": "The repository also ships several Playwright scripts that run on their own (no MCP). auto-apply.ts is the most complex — it drives LinkedIn Easy Apply end-to-end. internship-hunt.ts scrapes job boards. watch-youtube.ts and human-browse.ts are smaller demos. These do not import anything from src/.",
+      "nodeIds": [
+        "file:auto-apply.ts",
+        "file:internship-hunt.ts",
+        "file:human-browse.ts",
+        "file:watch-youtube.ts"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "Apply-via-MCP Workflow",
+      "description": "apply-mcp.md describes the alternative to auto-apply.ts: instead of running the script, point a Copilot-style agent at the Playwright MCP server and let it drive applications using the same profile data.",
+      "nodeIds": [
+        "document:apply-mcp.md"
+      ]
+    }
+  ]
+}

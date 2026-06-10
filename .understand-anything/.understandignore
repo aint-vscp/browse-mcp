@@ -1,0 +1,5 @@
+# .understandignore — patterns for files/dirs to exclude from analysis
+# Built-in defaults already exclude: node_modules/, .git/, dist/, build/, *.lock, *.min.js
+dist/
+node_modules/
+package-lock.json
